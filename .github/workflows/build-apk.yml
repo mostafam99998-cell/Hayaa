@@ -40,19 +40,16 @@ jobs:
           import re
 
           cache = Path.home() / ".pub-cache/hosted/pub.dev"
-          prefixes = ("flutter_local_notifications-", "flutter_logs-", "flutter_sound_lite-")
-
           for folder in cache.iterdir():
-              if not folder.name.startswith(prefixes):
-                  continue
               android = folder / "android"
               manifest = android / "src/main/AndroidManifest.xml"
               gradle = android / "build.gradle"
               if not manifest.exists() or not gradle.exists():
-                  raise SystemExit(f"Android files missing: {folder.name}")
+                  continue
               package = ET.parse(manifest).getroot().attrib.get("package")
               if not package:
-                  raise SystemExit(f"Manifest package missing: {folder.name}")
+                  print("Skipped: manifest package missing:", folder.name)
+                  continue
               content = gradle.read_text()
               if not re.search(r'(?m)^\s*namespace\s+', content):
                   content, count = re.subn(
