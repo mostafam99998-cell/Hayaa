@@ -32,6 +32,11 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Inspect Zego sound APIs
+        run: |
+          echo "===== Zego sound APIs ====="
+          grep -R -n -E "getSoundLevel|SoundLevel" "$HOME/.pub-cache/hosted/pub.dev/zego_uikit-2.15.0/lib" || true
+
       - name: Fix Android plugin namespaces
         run: |
           python3 - <<'PYCODE'
