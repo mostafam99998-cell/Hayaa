@@ -35,7 +35,7 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.2
-  carousel_slider: ^4.2.1
+  carousel_slider: ^5.1.2
   curved_navigation_bar: ^1.0.3
   curved_labeled_navigation_bar: ^2.0.2
   hexagon: ^0.2.0
@@ -160,3 +160,6 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/custom-fonts/#from-packages
+
+dependency_overrides:
+  archive: ^3.6.1
