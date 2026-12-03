@@ -36,7 +36,10 @@ jobs:
         run: flutter pub upgrade flutter_plugin_android_lifecycle
 
       - name: Inspect file_picker dependency
-        run: flutter pub deps --style=compact | grep -B 12 -A 3 'file_picker' || true
+        run: |
+          flutter pub deps --style=compact | grep -B 12 -A 3 'file_picker' || true
+          grep -n -B 2 -A 3 'file_picker' "$HOME/.pub-cache/hosted/pub.dev/zego_uikit-2.15.0/pubspec.yaml" || true
+          grep -n -B 2 -A 3 'file_picker' "$HOME/.pub-cache/hosted/pub.dev/zego_uikit_prebuilt_live_audio_room-2.13.7/pubspec.yaml" || true
 
       - name: Run Flutter tests
         run: flutter test
