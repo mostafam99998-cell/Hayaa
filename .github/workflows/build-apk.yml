@@ -32,6 +32,9 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Update Android lifecycle plugin
+        run: flutter pub upgrade flutter_plugin_android_lifecycle
+
       - name: Run Flutter tests
         run: flutter test
 
