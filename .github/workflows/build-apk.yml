@@ -35,6 +35,9 @@ jobs:
       - name: Update Android lifecycle plugin
         run: flutter pub upgrade flutter_plugin_android_lifecycle
 
+      - name: Inspect file_picker dependency
+        run: flutter pub deps --style=compact | grep -B 12 -A 3 'file_picker' || true
+
       - name: Run Flutter tests
         run: flutter test
 
