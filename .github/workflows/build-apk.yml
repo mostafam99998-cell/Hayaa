@@ -32,6 +32,37 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Fix notification plugin namespace
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          import re
+
+          android = Path.home() / ".pub-cache/hosted/pub.dev/flutter_local_notifications-8.2.0/android"
+          manifest = android / "src/main/AndroidManifest.xml"
+          gradle = android / "build.gradle"
+
+          package = ET.parse(manifest).getroot().attrib.get("package")
+          if not package:
+              raise SystemExit("Could not find notification plugin package name")
+
+          content = gradle.read_text()
+          if not re.search(r'(?m)^\s*namespace\s+', content):
+              content, count = re.subn(
+                  r'(?m)^android\s*\{',
+                  'android {\n    namespace "' + package + '"',
+                  content,
+                  count=1
+              )
+              if count != 1:
+                  raise SystemExit("Could not add namespace to notification plugin")
+
+              gradle.write_text(content)
+
+          print("Notification plugin namespace:", package)
+          PY
+
       - name: Build APK
         run: flutter build apk --debug
 
