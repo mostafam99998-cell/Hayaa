@@ -17,7 +17,6 @@ import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 import 'package:svgaplayer_flutter/player.dart';
 import '../../../../core/Utils/supabase_helper.dart';
 import '../../../../models/massege_model.dart';
-import '../../../../models/recorder_model.dart';
 import '../../../../models/user_model.dart';
 import '../common/own_audio.dart';
 import '../common/own_file.dart';
@@ -40,7 +39,6 @@ class _ChatBody extends State<ChatBody> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   late UserModel userModel;
   String chatID = "";
-  bool IsRecording = false;
   bool type = false;
   String msg = "";
   final TextEditingController _controller = TextEditingController();
@@ -48,7 +46,6 @@ class _ChatBody extends State<ChatBody> {
   File? _image;
   bool _showspinner = false;
   final audioPlayer = AudioPlayer();
-  final recordMethod = Recorder();
   String firendType="";
   String friendAgency="";
   StreamSubscription? _typeSub;
@@ -58,7 +55,6 @@ class _ChatBody extends State<ChatBody> {
     CheckType();
     checkContact();
 
-    recordMethod.initRecorder();
   }
 
   @override
@@ -120,10 +116,6 @@ class _ChatBody extends State<ChatBody> {
 
   @override
   Widget build(BuildContext context) {
-    var IsRecording = recordMethod.isRecording;
-    recordMethod.useremail = _auth.currentUser!.uid;
-    recordMethod.target = widget.friend.docID;
-    recordMethod.isGroup = false;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -429,29 +421,7 @@ class _ChatBody extends State<ChatBody> {
                               ),
                             ),
                           )
-                        : Padding(
-                            padding: const EdgeInsets.only(
-                                bottom: 8.0, right: 3, left: 2),
-                            child: CircleAvatar(
-                              backgroundColor: Colors.white,
-                              radius: 25,
-                              child: IconButton(
-                                onPressed: () async {
-                                  await recordMethod.toggleRecording();
-                                  recordMethod.ChatRoomID = chatID;
-                                  setState(() {
-                                    IsRecording = recordMethod.isRecording;
-                                  });
-                                },
-                                icon: IsRecording
-                                    ? Icon(
-                                        Icons.stop_circle,
-                                        color: Colors.red,
-                                      )
-                                    : Icon(Icons.mic_none),
-                              ),
-                            ),
-                          )
+                        : const SizedBox.shrink(),
                   ],
                 ),
               ),
