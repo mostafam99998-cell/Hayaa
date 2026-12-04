@@ -431,13 +431,10 @@ class _RoomViewBody extends State<RoomViewBody> {
                 config: (widget.isHost
                         ? ZegoUIKitPrebuiltLiveAudioRoomConfig.host()
                         : ZegoUIKitPrebuiltLiveAudioRoomConfig.audience())
-                  ..onLeaveConfirmation = _onLeaveConfirmation
-                  ..background = _buildBackground()
+                              ..background = _buildBackground()
                   ..takeSeatIndexWhenJoining = widget.isHost ? 0 : -1
                   ..hostSeatIndexes = [0]
                   ..useSpeakerWhenJoining = true
-                  ..onMemberListMoreButtonPressed =
-                      onMemberListMoreButtonPressed
                   ..seatConfig = ZegoLiveAudioRoomSeatConfig(
                     backgroundBuilder: (context, size, user, extraInfo) =>
                         Container(color: Colors.transparent),
@@ -457,18 +454,7 @@ class _RoomViewBody extends State<RoomViewBody> {
                     showAvatar: false,
                   )
                   ..layoutConfig.rowConfigs = _buildLayoutRows()
-                  ..onSeatClicked = (index, user) {
-                    _handleSeatTap(index, user, lockedSeats.contains(index));
-                  }
-                  ..onSeatsChanged = _onSeatsChanged
-                  ..onSeatTakingRequestFailed = () {
-                    isRequestingNotifier.value = false;
-                  }
-                  ..onSeatTakingRequestRejected = () {
-                    isRequestingNotifier.value = false;
-                  }
-                  ..onSeatTakingRequested = (ZegoUIKitUser audience) {}
-                  ..onInviteAudienceToTakeSeatFailed = () {}
+
                   ..bottomMenuBarConfig = ZegoBottomMenuBarConfig(
                     maxCount: 6,
                     audienceExtendButtons: [
@@ -498,7 +484,30 @@ class _RoomViewBody extends State<RoomViewBody> {
                       ZegoMenuBarButtonName.showMemberListButton,
                     ],
                   ),
-                controller: controller,
+                events: ZegoUIKitPrebuiltLiveAudioRoomEvents(
+                  onLeaveConfirmation: _onLeaveConfirmation,
+                  seat: ZegoLiveAudioRoomSeatEvents(
+                    onClicked: (index, user) {
+                      _handleSeatTap(index, user, lockedSeats.contains(index));
+                    },
+                    onChanged: _onSeatsChanged,
+                    audience: ZegoLiveAudioRoomSeatAudienceEvents(
+                      onTakingRequestFailed: () {
+                        isRequestingNotifier.value = false;
+                      },
+                      onTakingRequestRejected: () {
+                        isRequestingNotifier.value = false;
+                      },
+                    ),
+                    host: ZegoLiveAudioRoomSeatHostEvents(
+                      onTakingRequested: (ZegoUIKitUser audience) {},
+                      onTakingInvitationFailed: () {},
+                    ),
+                  ),
+                  memberList: ZegoLiveAudioRoomMemberListEvents(
+                    onMoreButtonPressed: onMemberListMoreButtonPressed,
+                  ),
+                ),
               ),
             );
           },
@@ -916,36 +925,42 @@ class _RoomViewBody extends State<RoomViewBody> {
   // LEAVE CONFIRMATION
   // ─────────────────────────────────────────────
 
-  Future<bool> _onLeaveConfirmation(BuildContext ctx) async {
+  Future<bool> _onLeaveConfirmation(
+    ZegoLiveAudioRoomLeaveConfirmationEvent event,
+    Future<bool> Function() defaultAction,
+  ) async {
     return await showDialog<bool>(
-          context: ctx,
-          builder: (_) => AlertDialog(
-            backgroundColor: Colors.blue[900]!.withOpacity(0.9),
-            title: const Text('مغادرة الغرفة',
-                style: TextStyle(color: Colors.white70)),
-            content: const Text('هل تريد مغادرة الغرفة؟',
-                style: TextStyle(color: Colors.white70)),
-            actions: [
-              ElevatedButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('إلغاء'),
-              ),
-              ElevatedButton(
-                onPressed: () async {
-                  await _firestore
-                      .collection('room')
-                      .doc(widget.roomID)
-                      .collection('user')
-                      .doc(_auth.currentUser!.uid)
-                      .delete();
-                  Navigator.of(context).pop(true);
-                },
-                child: const Text('خروج'),
-              ),
-            ],
+      context: event.context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.blue[900]!.withOpacity(0.9),
+        title: const Text(
+          "مغادرة الغرفة",
+          style: TextStyle(color: Colors.white70),
+        ),
+        content: const Text(
+          "هل تريد مغادرة الغرفة؟",
+          style: TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text("إلغاء"),
           ),
-        ) ??
-        false;
+          ElevatedButton(
+            onPressed: () async {
+              await _firestore
+                  .collection("room")
+                  .doc(widget.roomID)
+                  .collection("user")
+                  .doc(_auth.currentUser!.uid)
+                  .delete();
+              Navigator.of(dialogContext).pop(true);
+            },
+            child: const Text("خروج"),
+          ),
+        ],
+      ),
+    ) ?? false;
   }
 
   // ─────────────────────────────────────────────
